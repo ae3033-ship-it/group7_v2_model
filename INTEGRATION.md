@@ -1,5 +1,17 @@
 # v2 model integration
 
+> **Update (regression-v2):** `crew_routing_rules.py` now uses the **fitted** regression
+> (`FITTED_WEIGHTS`, from `fit_regression.py`) instead of placeholder weights, and
+> `candidates` are rows of the cleaned UGFTV directory (crew_id, year_in_school,
+> safety_status, portfolio_seen, prior_set_experience, pos_* columns), not survey hires.
+> `recommend_crew(role_dict, candidates)` returns `predicted_tier`, `tier_probabilities`,
+> `action`, `eligible_count`, `safety_filter_applied`, `recommended_crew`. Tier 1 = eligible
+> people shuffled; Tier 2-3 = top 10 by predicted rating. The Section 3-5 examples below that
+> use `performance_rating` / `ease_of_finding` candidates are out of date; the Flask route
+> should load candidates from the directory table instead of `role_hires`.
+> Check end to end: `python crew_routing_rules.py path/to/ugftv_crew_railway.csv`.
+
+
 ## Section 1: What these two files do (3 sentences)
 
 `difficulty_tree.py` is Model 1: the fitted depth-3 decision tree written as plain if/else rules, so a posted role becomes a difficulty tier and three class probabilities with no pandas and no scikit-learn. `crew_routing_rules.py` is Model 2: it calls that tree, returns the candidates marked available when the tier is Tier 1, and otherwise scores every candidate with a linear formula and returns the top 10. The two files are what the Flask app should call instead of loading the training notebook or scikit-learn at request time.
