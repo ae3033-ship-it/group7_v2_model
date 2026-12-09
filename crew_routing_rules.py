@@ -4,6 +4,8 @@ No pandas and no scikit-learn. Tier 2 and Tier 3 use a linear score whose
 weights are placeholders for a partner's fitted regression coefficients.
 """
 
+import random
+
 from difficulty_tree import predict_role_tier
 
 # PLACEHOLDER weights. Replace each number with the fitted regression coefficient.
@@ -50,11 +52,14 @@ def score_candidate(candidate, role_dict):
 
 
 def recommend_crew(role_dict, candidates):
-    """Tier 1 returns available candidates. Tier 2 and Tier 3 return the top 10 scores."""
+    """Tier 1 returns available candidates in random order. Tier 2 and Tier 3 return the top 10 scores."""
     predicted_tier, _probabilities = predict_role_tier(role_dict)
     candidates = list(candidates or [])
     if predicted_tier == "Tier 1":
-        return [candidate for candidate in candidates if _is_available(candidate)]
+        # No skill ranking for Tier 1: shuffle so exposure is spread fairly.
+        eligible = [candidate for candidate in candidates if _is_available(candidate)]
+        random.shuffle(eligible)
+        return eligible
 
     ranked = sorted(
         candidates,
