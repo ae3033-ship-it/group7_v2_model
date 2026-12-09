@@ -4,6 +4,7 @@ Follows the class regression lab (Austin home prices):
   Stage 1  best guess with no model (the average rating) and its typical error
   Stage 2  statsmodels OLS on all candidate x's, full summary()
   Stage 3  refit without x's that are not significant at alpha = 0.05, compare adjusted R^2
+           (final choice: Model A, see the note at FINAL)
   Decide   predict_rating() for one person; rank_crew() = top 10 for Tier 2-3 roles;
            shortlist_tier1() = everyone eligible, randomly shuffled, for Tier 1 roles
 
@@ -55,9 +56,13 @@ if not keep:  # nothing significant: keep the single strongest x so the app can 
     keep = [full.pvalues.drop("Intercept").idxmin()]
 reduced = smf.ols("performance_rating ~ " + " + ".join(keep), data=df).fit()
 report(reduced, f"Model B: {' + '.join(keep)}")
-FINAL = reduced if reduced.rsquared_adj >= full.rsquared_adj else full
+# Team decision: keep Model A. Experience is not significant (p = 0.38) with only 29 hires,
+# but it is one of the professor's suggested x's, points the expected way, and lets the
+# ranker separate people with both a portfolio and experience. More ratings would confirm it.
+FINAL = full
 FINAL_XS = [x for x in FINAL.params.index if x != "Intercept"]
-print(f"\nChosen model (higher adjusted R^2): {' + '.join(FINAL_XS)}")
+print(f"\nChosen model: {' + '.join(FINAL_XS)} (kept experience by team judgment; "
+      f"Model B adj R^2 {reduced.rsquared_adj:.3f} vs Model A {full.rsquared_adj:.3f})")
 
 # ---------------- Held-out check (same 9 hires as the decision tree) ----------------
 train, test = df[df.split == "train"], df[df.split == "test"]
